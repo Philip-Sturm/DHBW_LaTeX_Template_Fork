@@ -21,7 +21,7 @@ Projekte aus der Vorlagengalerie übernehmen den Compiler, der dort für die Vor
 
 ### Lokal
 
-Benötigt wird eine aktuelle TeX-Distribution mit `latexmk` und `biber`: [TeX Live](https://tug.org/texlive/) (Linux, Windows), [MacTeX](https://tug.org/mactex/) (macOS) oder [MiKTeX](https://miktex.org/) (Windows).
+Benötigt wird eine aktuelle TeX-Distribution mit LuaLaTeX und Biber sowie für den Standard-Build Latexmk (ggf. zusätzlich Perl): [TeX Live](https://tug.org/texlive/) (Linux, Windows), [MacTeX](https://tug.org/mactex/) (macOS) oder [MiKTeX](https://miktex.org/) (Windows).
 
 ```sh
 latexmk              # PDF mit LuaLaTeX (main.pdf)
@@ -32,7 +32,29 @@ latexmk -c           # Hilfsdateien löschen
 
 Die Einstellungen dafür stehen in `latexmkrc`.
 
-**VS Code:** Die Erweiterung [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop) installieren und den Ordner öffnen. Als Rezept *latexmk (lualatex)* wählen; das voreingestellte Rezept *latexmk* übergibt `-pdf` und baut deshalb mit pdfLaTeX (geht auch). **TeXstudio:** Unter *Optionen → TeXstudio konfigurieren → Erzeugen* als Standard-Bibliographieprogramm `biber` einstellen, nicht `bibtex`.
+**VS Code:** Den gesamten Projektordner öffnen und die empfohlene Erweiterung [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop) installieren. `main.tex` öffnen und oben rechts auf den Build-Button klicken (alternativ: Befehlspalette → *LaTeX Workshop: Build LaTeX project*). Die PDF `main.pdf` lässt sich mit *LaTeX Workshop: View LaTeX PDF file* direkt im Editor öffnen. Beim Speichern wird automatisch gebaut.
+
+Die mitgelieferte Workspace-Konfiguration verwendet standardmäßig LuaLaTeX über die vorhandene `latexmkrc`. Über *LaTeX Workshop: Build with recipe* kann man ein anderes Rezept wählen:
+
+| Rezept | Verwendung |
+| --- | --- |
+| `latexmk (LuaLaTeX, default)` | Standard; nutzt die vorhandene `latexmkrc` |
+| `latexmk (pdfLaTeX)` | Alternative; Markdown-Kapitel werden ohne Shell-Escape standardmäßig übersprungen (siehe unten) |
+| `LuaLaTeX + Biber (no latexmk/Perl)` | Direkte Kompilierung ohne Perl und Latexmk |
+| `MiKTeX offline (LuaLaTeX + Biber)` | Nur MiKTeX: `--disable-installer` verhindert die automatische Paketinstallation durch LuaLaTeX; alle erforderlichen Pakete und Biber müssen bereits installiert sein. |
+
+**Ohne Perl/Latexmk im Terminal:** Im Projektordner mit installierten LuaLaTeX und Biber nacheinander ausführen:
+
+```sh
+lualatex -interaction=nonstopmode -halt-on-error main.tex
+biber main
+lualatex -interaction=nonstopmode -halt-on-error main.tex
+lualatex -interaction=nonstopmode -halt-on-error main.tex
+```
+
+Die direkte Folge ist für das Standarddokument gedacht. Bei zusätzlichen Verzeichnissen (z. B. `index=true`) können weitere Programme wie MakeIndex und zusätzliche LaTeX-Läufe nötig sein; Latexmk automatisiert diese Schritte.
+
+**TeXstudio:** Unter *Optionen → TeXstudio konfigurieren → Erzeugen* als Standard-Bibliographieprogramm `biber` einstellen, nicht `bibtex`.
 
 ## Was wo geändert wird
 
@@ -190,7 +212,7 @@ LaTeX template for project reports, student research projects, bachelor and mast
 - **Overleaf:** download `dhbw-thesis-<version>.zip` from the latest release, then *New Project → Upload Project*. `main.tex` is the main file. The Overleaf template gallery picks up the latest release every night.
 - **Release assets:** `dhbw-thesis-<tag>.zip` (template) and `dhbw-thesis-<tag>.pdf` (example PDF).
 - **Engine:** LuaLaTeX is the default (`latexmk`); pdfLaTeX works too (`latexmk -pdf`). On Overleaf, set *Menu → Compiler → LuaLaTeX* after uploading the zip; uploads always start with the instance's default compiler.
-- **Local:** `latexmk`; requires `biber`.
+- **Local:** `latexmk` with `biber`; in VS Code install the recommended LaTeX Workshop extension, open the project folder and build `main.tex`. The default recipe uses LuaLaTeX via `latexmkrc`. Use *LaTeX Workshop: Build with recipe* to select pdfLaTeX, the direct LuaLaTeX → Biber → LuaLaTeX → LuaLaTeX sequence without Perl/latexmk, or the MiKTeX-only offline variant (all required packages must already be installed).
 - **Edit:** `metadata.tex` (title page data via `\dhbwset{...}`), `chapters/`, `bibliography.bib`, `frontmatter/`. With `lang=en` the example chapters, abstract, acknowledgements, abbreviations and appendix are taken from the `en/` subfolders (`\input{chapters/\dhbwlang/...}`). Class options in the `\documentclass` line of `main.tex`: `lang=de|en`, `type=projektarbeit|studienarbeit|bachelorarbeit|masterarbeit`, `sperrvermerk=true|false`, `font=sans|serif`, `citestyle=...`, `autocite=inline|footnote`, `markdown=auto|true|false`, `index=true|false`.
 - **PDF/A:** PDF/A-2b is the default, via the line `\DocumentMetadata{pdfstandard=a-2b, pdfversion=1.7}` above `\documentclass` in `main.tex` (LuaLaTeX and pdfLaTeX, checked with veraPDF in CI). If an additional package fails to compile with it, comment out that line to get a regular PDF. Included PDFs without embedded fonts and CMYK images break PDF/A compliance without a LaTeX error; check the result with veraPDF.
 - **Markdown chapters:** chapters can be written fully or partly in Markdown and are included with `\dhbwmarkdown{chapters/<name>.md}` instead of `\input{...}`; the example chapter `chapters/en/03-markdown.md` shows what works (citations, footnotes, tables and images with captions, code blocks, embedded LaTeX). This works with LuaLaTeX out of the box and with pdfLaTeX only with `-shell-escape` (enabled on Overleaf); set `markdown=true` so that a missing chapter stops compilation.
