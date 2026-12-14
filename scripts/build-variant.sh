@@ -18,10 +18,10 @@ rm -rf "$dir"; mkdir -p "$dir"
 (cd "$root" && git -c safe.directory="$root" ls-files -co --exclude-standard -- . ':!build' ':!.github' ':!scripts' | tar cf - -T -) | tar xf - -C "$dir"
 
 # Standard (PDFA=1): PDF/A wie in main.tex, die Zeile \input{pdfa} muss aktiv sein. PDFA=0: die Zeile auskommentieren.
-grep -q '^\\input{pdfa}' "$dir/main.tex" || { echo "Aktive Zeile \\DocumentMetadata in main.tex nicht gefunden" >&2; exit 2; }
+grep -q '^\\input{pdfa}' "$dir/main.tex" || { echo "Aktive Zeile \\input{pdfa} in main.tex nicht gefunden" >&2; exit 2; }
 if [ "${PDFA:-1}" = 0 ]; then
   perl -pi -e 's/^(\\input\{pdfa\})$/% $1/' "$dir/main.tex"
-  ! grep -q '^\\input{pdfa}' "$dir/main.tex" || { echo "Zeile \\DocumentMetadata konnte nicht auskommentiert werden" >&2; exit 2; }
+  ! grep -q '^\\input{pdfa}' "$dir/main.tex" || { echo "Zeile \\input{pdfa} konnte nicht auskommentiert werden" >&2; exit 2; }
 fi
 
 # Leere Optionen ("") lassen main.tex unverändert
