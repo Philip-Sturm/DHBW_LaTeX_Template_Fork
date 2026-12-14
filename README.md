@@ -120,12 +120,12 @@ Unterstützt werden u. a. Überschriften (`#` = Kapitel), Hervorhebungen, Listen
 PDF/A ist das Format für die Langzeitarchivierung. Die Vorlage erzeugt standardmäßig PDF/A-2b, mit LuaLaTeX und mit pdfLaTeX. Dafür steht in `main.tex` direkt über `\documentclass` diese Zeile:
 
 ```latex
-\DocumentMetadata{pdfstandard=a-2b, pdfversion=1.7}
+\input{pdfa}
 ```
 
-Ohne PDF/A wird die Zeile mit `%` auskommentiert. Das ist nötig, wenn ein zusätzlich geladenes Paket mit `\DocumentMetadata` nicht zurechtkommt und das Kompilieren nach dem Hinzufügen des Pakets mit einem Fehler abbricht. Die Vorlage nutzt dafür die PDF-Verwaltung von LaTeX selbst (`\DocumentMetadata`), kein Zusatzpaket wie `pdfx`. Eine Klassenoption geht dafür nicht, weil `\DocumentMetadata` vor `\documentclass` stehen muss. Die CI prüft die PDFs beider Engines und die PDFs beider Release-Zips mit dem Validator [veraPDF](https://verapdf.org/) und baut je Engine zusätzlich eine Variante ohne PDF/A.
+Ohne PDF/A wird die Zeile mit `%` auskommentiert. Das kann nötig sein, wenn ein zusätzlich geladenes Paket mit der PDF-Verwaltung nicht zurechtkommt und das Kompilieren nach dem Hinzufügen des Pakets mit einem Fehler abbricht. Die Datei `pdfa.tex` nutzt die PDF-Verwaltung von LaTeX selbst: Wenn das eigenständige Paket `pdfmanagement` verfügbar ist, wird es ohne die zusätzliche Tagging-Aktivierung geladen und der PDF-Standard über `\SetKeys[document/metadata]{...}` gesetzt. Auf älteren Installationen ohne dieses Paket bleibt der bisherige Weg über `\DocumentMetadata` erhalten. Damit wird der auf aktuellen KOMA-Script-Versionen mögliche Fehler `DocumentMetadata not supported` vermieden. Die PDF-Verwaltung muss weiterhin vor `\documentclass` initialisiert werden. Die CI prüft die PDFs beider Engines und die PDFs beider Release-Zips mit dem Validator [veraPDF](https://verapdf.org/) und baut je Engine zusätzlich eine Variante ohne PDF/A.
 
-- Andere Stufen: `pdfstandard=a-2u` (zusätzlich durchsuchbarer Unicode-Text) oder `pdfstandard=a-4` (dann ohne `pdfversion=1.7`, PDF/A-4 setzt PDF 2.0 voraus). `pdfversion=1.7` ist für PDF/A-2 nötig, weil LaTeX mit `\DocumentMetadata` sonst PDF 2.0 schreibt.
+- Andere Stufen: in `pdfa.tex` die Einstellungen in beiden Zweigen entsprechend anpassen; `pdfstandard=a-2u` (zusätzlich durchsuchbarer Unicode-Text) oder `pdfstandard=a-4` (dann ohne `pdfversion=1.7`, PDF/A-4 setzt PDF 2.0 voraus). `pdfversion=1.7` ist für PDF/A-2 nötig, weil neuere LaTeX-Versionen mit aktiver PDF-Verwaltung sonst PDF 2.0 schreiben können.
 - Eigene Abbildungen müssen PDF/A-tauglich sein: JPG und PNG in RGB oder Graustufen gehen, Bilder in CMYK nicht (in RGB umwandeln). Eingebundene PDFs brauchen eingebettete Schriften. LaTeX bricht bei solchen Dateien nicht ab: Das PDF entsteht, verletzt aber PDF/A, was erst eine Prüfung mit veraPDF zeigt.
 - Das Ergebnis lässt sich mit veraPDF prüfen, z. B. `docker run --rm -v "$PWD":/data verapdf/cli --format text /data/main.pdf`.
 
@@ -153,7 +153,7 @@ Die folgenden Punkte regeln die Richtlinien der DHBW bzw. des jeweiligen Studien
 
 **Das Markdown-Kapitel fehlt.** Mit pdfLaTeX ohne Shell-Escape wird es übersprungen. Abhilfe: mit LuaLaTeX (`latexmk`, auf Overleaf *Compiler: LuaLaTeX*) oder mit `-shell-escape` kompilieren.
 
-**Fehler beim Kompilieren nach dem Hinzufügen eines Pakets.** Manche Pakete kommen mit der PDF/A-Erzeugung über `\DocumentMetadata` nicht zurecht. Abhilfe: die Zeile `\DocumentMetadata{...}` in `main.tex` mit `%` auskommentieren; das PDF ist dann kein PDF/A mehr (siehe [PDF/A](#pdfa)).
+**Fehler beim Kompilieren nach dem Hinzufügen eines Pakets.** Manche Pakete kommen mit der PDF/A-Erzeugung nicht zurecht. Abhilfe: die Zeile `\input{pdfa}` in `main.tex` mit `%` auskommentieren; das PDF ist dann kein PDF/A mehr (siehe [PDF/A](#pdfa)).
 
 **Eingebundene PDFs oder Bilder verletzen PDF/A.** Abbildungen mit nicht eingebetteten Schriften oder in CMYK verletzen PDF/A, ohne dass LaTeX einen Fehler meldet. Abhilfe: Bilder in RGB umwandeln, PDFs mit eingebetteten Schriften erzeugen und das Ergebnis mit veraPDF prüfen (siehe [PDF/A](#pdfa)).
 
@@ -192,6 +192,6 @@ LaTeX template for project reports, student research projects, bachelor and mast
 - **Engine:** LuaLaTeX is the default (`latexmk`); pdfLaTeX works too (`latexmk -pdf`). On Overleaf, set *Menu → Compiler → LuaLaTeX* after uploading the zip; uploads always start with the instance's default compiler.
 - **Local:** `latexmk`; requires `biber`.
 - **Edit:** `metadata.tex` (title page data via `\dhbwset{...}`), `chapters/`, `bibliography.bib`, `frontmatter/`. With `lang=en` the example chapters, abstract, acknowledgements, abbreviations and appendix are taken from the `en/` subfolders (`\input{chapters/\dhbwlang/...}`). Class options in the `\documentclass` line of `main.tex`: `lang=de|en`, `type=projektarbeit|studienarbeit|bachelorarbeit|masterarbeit`, `sperrvermerk=true|false`, `font=sans|serif`, `citestyle=...`, `autocite=inline|footnote`, `markdown=auto|true|false`, `index=true|false`.
-- **PDF/A:** PDF/A-2b is the default, via the line `\DocumentMetadata{pdfstandard=a-2b, pdfversion=1.7}` above `\documentclass` in `main.tex` (LuaLaTeX and pdfLaTeX, checked with veraPDF in CI). If an additional package fails to compile with it, comment out that line to get a regular PDF. Included PDFs without embedded fonts and CMYK images break PDF/A compliance without a LaTeX error; check the result with veraPDF.
+- **PDF/A:** PDF/A-2b is the default, via the line `\input{pdfa}` above `\documentclass` in `main.tex` (LuaLaTeX and pdfLaTeX, checked with veraPDF in CI). `pdfa.tex` uses the standalone `pdfmanagement` package without tagging when available, otherwise the original `\DocumentMetadata` approach. If an additional package fails to compile with it, comment out that line to get a regular PDF. Included PDFs without embedded fonts and CMYK images break PDF/A compliance without a LaTeX error; check the result with veraPDF.
 - **Markdown chapters:** chapters can be written fully or partly in Markdown and are included with `\dhbwmarkdown{chapters/<name>.md}` instead of `\input{...}`; the example chapter `chapters/en/03-markdown.md` shows what works (citations, footnotes, tables and images with captions, code blocks, embedded LaTeX). This works with LuaLaTeX out of the box and with pdfLaTeX only with `-shell-escape` (enabled on Overleaf); set `markdown=true` so that a missing chapter stops compilation.
 - **License:** Apache 2.0 (see `LICENSE` and `NOTICE`); the DHBW logo is excluded.

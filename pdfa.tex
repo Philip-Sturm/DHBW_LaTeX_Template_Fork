@@ -1,0 +1,9 @@
+%% PDF/A-2b, ohne die fuer KOMA-Script inkompatible Tagging-Aktivierung.
+%% Neuere LaTeX-Versionen stellen pdfmanagement als eigenstaendiges Paket bereit.
+%% Aeltere Distributionen (z. B. TeX Live 2025) nutzen den bisherigen Weg.
+\IfFileExists{pdfmanagement.sty}{%
+  \RequirePackage{pdfmanagement}%
+  \SetKeys[document/metadata]{pdfstandard=a-2b,pdfversion=1.7}%
+}{%
+  \DocumentMetadata{pdfstandard=a-2b,pdfversion=1.7}%
+}
