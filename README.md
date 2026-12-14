@@ -52,6 +52,8 @@ lualatex -interaction=nonstopmode -halt-on-error main.tex
 lualatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
+Wenn dauerhaft ohne Perl/Latexmk gearbeitet wird, kann in den Workspace-Einstellungen `latex-workshop.latex.recipe.default` auf den Namen des gewünschten Rezepts (z. B. `LuaLaTeX + Biber (no latexmk/Perl)`) gesetzt werden. Dann nutzt auch der automatische Build dieses Rezept.
+
 Die direkte Folge ist für das Standarddokument gedacht. Bei zusätzlichen Verzeichnissen (z. B. `index=true`) können weitere Programme wie MakeIndex und zusätzliche LaTeX-Läufe nötig sein; Latexmk automatisiert diese Schritte.
 
 **TeXstudio:** Unter *Optionen → TeXstudio konfigurieren → Erzeugen* als Standard-Bibliographieprogramm `biber` einstellen, nicht `bibtex`.
